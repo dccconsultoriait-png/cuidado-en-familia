@@ -1,0 +1,12 @@
+{
+  "name": "Cuidado en familia", "short_name": "Cuidado", "lang": "es-AR",
+  "id": "./", "start_url": "./", "scope": "./", "display": "standalone",
+  "background_color": "#fff7fb", "theme_color": "#ffb3d9",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "share_target": { "action": "./compartir", "method": "POST", "enctype": "multipart/form-data",
+    "params": { "files": [{ "name": "archivos", "accept": ["image/*", "application/pdf"] }] } }
+}
