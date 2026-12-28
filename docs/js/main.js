@@ -1,7 +1,7 @@
 // Sesión, carga de datos, navegación y eventos. Cada sección vive en views/.
 import * as api from './api.js'
 import * as store from './store.js'
-import { $, ask, btn, close, esc, full, onSubmit, open, say } from './ui.js'
+import { $, ask, btn, close, esc, form, full, onSubmit, open, say } from './ui.js'
 import { latest } from './latest.js'
 import { disablePush, pushState, syncPush } from './push.js'
 import { nowAR } from './rules.js'
@@ -78,7 +78,14 @@ const actions = {
   close() { close(); return 'keep' },
   retry() {},
   menu(_, c) {
-    open(esc(c.d.me.name), `<div class="btns">${btn('notices', '', 'Avisos')}${c.manage ? btn('family', '', 'Familia, guardias e invitaciones', 'go') : ''}${btn('signout', '', 'Cerrar sesión')}</div>`)
+    open(esc(c.d.me.name), `<div class="btns">${btn('notices', '', 'Avisos')}${c.manage ? btn('family', '', 'Familia, guardias e invitaciones', 'go') : ''}${btn('password', '', 'Cambiar contraseña')}${btn('signout', '', 'Cerrar sesión')}</div>`)
+    return 'keep'
+  },
+  password() {
+    form('Cambiar contraseña', '<label>Contraseña nueva, de al menos 8 letras o números<input id="f-new" name="n" type="text" minlength="8" maxlength="72" autocomplete="new-password" autocapitalize="none" spellcheck="false" required></label><p class="s">Se ve mientras la escribís. Anotala.</p>', 'Guardar contraseña', async (f) => {
+      await api.changePassword(f.get('n'))
+      say('Contraseña cambiada. Usala para ingresar en el celular.', 12000)
+    })
     return 'keep'
   },
   signout(_, c) {

@@ -28,6 +28,10 @@ export async function signUp(email, password, token) {
   await signIn(email, password)
   await rpc('accept_invite', { token })
 }
+export async function changePassword(password) {
+  const { error } = await client.auth.updateUser({ password })
+  if (error) throw new ApiError(error.code === 'same_password' ? 'Esa ya es tu contraseña. Podés usarla para ingresar.' : 'No se pudo cambiar. Cerrá sesión, ingresá de nuevo y probá otra vez.')
+}
 export const signOut = () => client.auth.signOut()
 
 const rpc = async (name, args) => check(await client.rpc(name, args))
