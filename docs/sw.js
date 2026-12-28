@@ -30,3 +30,14 @@ self.addEventListener('fetch', (e) => {
   if (e.request.method === 'POST' && url.pathname.endsWith('/compartir')) e.respondWith(receive(e.request))
   else if (e.request.method === 'GET' && !url.pathname.startsWith('/__')) e.respondWith(fresh(e.request))
 })
+self.addEventListener('push', (e) => {
+  const n = e.data?.json() ?? { title: 'Cuidado en familia', body: 'Hay algo para mirar en la app.' }
+  e.waitUntil(self.registration.showNotification(n.title, { body: n.body, tag: n.key, icon: 'icon-192.png', badge: 'icon-192.png', lang: 'es-AR' }))
+})
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close()
+  e.waitUntil((async () => {
+    const open = (await clients.matchAll({ type: 'window' })).find((c) => c.url.startsWith(self.registration.scope))
+    await (open ? open.focus() : clients.openWindow('./'))
+  })())
+})

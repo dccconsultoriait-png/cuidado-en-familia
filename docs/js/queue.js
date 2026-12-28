@@ -1,7 +1,6 @@
-// Tomas marcadas sin señal. Se guardan con la hora real y se envían al volver la conexión.
-const KEY = 'cf-pendientes'
-const same = (a, b) => a.med === b.med && a.day === b.day && a.time === b.time
-export function createQueue(storage) {
+// Tomas y anotaciones sin señal. Se guardan con la hora real y se envían al volver la conexión.
+const sameDose = (a, b) => a.med === b.med && a.day === b.day && a.time === b.time
+export function createQueue(storage, KEY = 'cf-pendientes', same = sameDose) {
   const read = () => { try { return JSON.parse(storage.getItem(KEY)) ?? [] } catch { return [] } }
   const write = (l) => storage.setItem(KEY, JSON.stringify(l))
   const drop = (d) => write(read().filter((x) => !same(x, d)))

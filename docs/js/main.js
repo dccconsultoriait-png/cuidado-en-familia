@@ -3,15 +3,17 @@ import * as api from './api.js'
 import * as store from './store.js'
 import { $, ask, btn, close, esc, full, onSubmit, open, say } from './ui.js'
 import { latest } from './latest.js'
+import { disablePush, pushState, syncPush } from './push.js'
 import { nowAR } from './rules.js'
 import { actions as family } from './views/family.js'
-import { inviteToken, renderInactive, renderLogin, submitLogin } from './views/login.js'
+import { inviteToken, pasteInvite, renderInactive, renderLogin, submitLogin } from './views/login.js'
 import { flushDoses, queue } from './views/pillbox.js'
+import { diaryQueue, flushDiary } from './views/diary.js'
 import { suggestPaid } from './views/spending.js'
 import { takeShared, uploadForm } from './views/upload.js'
 import { sections, sectionActions } from './views/sections.js'
 
-const S = { d: null, tab: 'Inicio', p: 'todos', q: '', screen: 'loading', staleAt: null }
+const S = { d: null, tab: 'Inicio', p: 'todos', q: '', screen: 'loading', staleAt: null, push: null }
 const TABS = { gestor: ['Trámites'], familia: ['Trámites'] }
 const tabs = () => ['Inicio', 'Agenda', 'Medicación', 'Terapias', ...(TABS[S.d.me.role] ?? [])]
 
@@ -56,10 +58,11 @@ async function doRefresh() {
   const { day, time } = nowAR()
   try {
     let d = await api.load(day)
-    if (d?.me && queue.pending().some((x) => x.member === d.me.id)) { await flushDoses(d.me.id); d = await api.load(day) }
+    if (d?.me && [...queue.pending(), ...diaryQueue.pending()].some((x) => x.member === d.me.id)) { await flushDoses(d.me.id); await flushDiary(d.me.id); d = await api.load(day) }
     if (!d) { store.clear(); S.d = null; S.screen = 'login' } else if (!d.me) { store.clear(); S.d = null; S.screen = 'inactive'; if ($('dlg').open) close() } else {
       S.d = d; S.screen = 'app'; S.staleAt = null
       store.save({ d, time })
+      S.push = await pushState().catch(() => null)
     }
   } catch (e) {
     const old = store.read()
@@ -75,15 +78,15 @@ const actions = {
   close() { close(); return 'keep' },
   retry() {},
   menu(_, c) {
-    open(esc(c.d.me.name), `<div class="btns">${c.manage ? btn('family', '', 'Familia, guardias e invitaciones', 'go') : ''}${btn('signout', '', 'Cerrar sesión')}</div>`)
+    open(esc(c.d.me.name), `<div class="btns">${btn('notices', '', 'Avisos')}${c.manage ? btn('family', '', 'Familia, guardias e invitaciones', 'go') : ''}${btn('signout', '', 'Cerrar sesión')}</div>`)
     return 'keep'
   },
   signout(_, c) {
-    if (!c || !queue.pending().length) return actions.signout2()
-    ask('Hay tomas sin enviar', 'Si cerrás sesión ahora, se pierden. Esperá a tener señal.', 'signout2', '', 'Cerrar igual')
+    if (!c || !(queue.pending().length + diaryQueue.pending().length)) return actions.signout2()
+    ask('Hay cosas sin enviar', 'Si cerrás sesión ahora, se pierden. Esperá a tener señal.', 'signout2', '', 'Cerrar igual')
     return 'keep'
   },
-  async signout2() { await api.signOut(); store.clear(); S.d = null; if ($('dlg').open) close() },
+  async signout2() { await disablePush().catch(() => { /* sin señal: el servidor lo descarta después */ }); await api.signOut(); store.clear(); S.d = null; if ($('dlg').open) close() },
   ...family,
   ...sectionActions,
 }
@@ -106,6 +109,7 @@ document.addEventListener('click', async (e) => {
 })
 document.addEventListener('submit', async (e) => {
   e.preventDefault()
+  if (e.target.id === 'fm-invite') return pasteInvite(e.target)
   if (e.target.id.startsWith('fm-')) { if (await submitLogin(e.target)) await refresh(); return }
   const b = e.target.querySelector('button.go')
   b.disabled = true
@@ -130,6 +134,7 @@ if (inviteToken()) { S.screen = 'login'; draw() } else start()
 async function start() {
   const shared = await takeShared()
   await refresh()
+  if (S.push === 'on') syncPush(S.d.me.family_id).catch(() => { /* se reintenta al volver a abrir */ })
   if (shared && S.d) uploadForm(context(), null, shared)
 }
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { /* sin service worker la app funciona igual */ })

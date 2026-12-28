@@ -41,6 +41,18 @@ export const undoStep = (procedure) => rpc('undo_step', { procedure })
 export const createInvite = (family, name, role, person_ids) => rpc('create_invite', { family, name, role, person_ids })
 export const revokeMember = (member) => rpc('revoke_member', { member })
 
+export const logEvent = ({ event, person, kind, at, note }) => rpc('log_event', { event, person, kind, at, note })
+export const dropEvent = (event) => rpc('drop_event', { event })
+export const pushKey = () => rpc('push_key', {})
+export const saveSubscription = (s) => rpc('save_subscription', s)
+export const dropSubscription = (endpoint) => rpc('drop_subscription', { endpoint })
+export const pushStatus = (family) => rpc('push_status', { family })
+export async function testPush() {
+  const { data, error } = await client.functions.invoke('avisos', { body: {} })
+  if (error) throw new ApiError('No se pudo mandar la prueba. Revisá la conexión.')
+  return data.status
+}
+
 export const insert = async (table, values) => check(await client.from(table).insert(values).select('id'))
 const touched = (rows) => { if (!rows?.length) throw new ApiError('No tenés permiso para hacer eso.') }
 export const update = async (table, id, values) => touched(check(await client.from(table).update(values).eq('id', id).select('id')))
@@ -52,7 +64,8 @@ export async function load(today) {
   if (!s) return null
   const get = async (t, q = client.from(t).select('*')) => [t, check(await q)]
   const d = Object.fromEntries(await Promise.all([
-    ...TABLES.map((t) => get(t)), get('doses', client.from('doses').select('*').gte('day', addDays(today, -2)))]))
+    ...TABLES.map((t) => get(t)), get('doses', client.from('doses').select('*').gte('day', addDays(today, -2))),
+    get('diary', client.from('diary').select('*').gte('happened_at', addDays(today, -365)))]))
   d.me = d.members.find((m) => m.user_id === s.user.id && m.active)
   const hhmm = (x) => ({ ...x, time: x.time.slice(0, 5) })
   d.doses = d.doses.map(hhmm)
