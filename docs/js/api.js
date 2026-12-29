@@ -46,6 +46,7 @@ export const createInvite = (family, name, role, person_ids) => rpc('create_invi
 export const revokeMember = (member) => rpc('revoke_member', { member })
 
 export const logProgress = (args) => rpc('log_progress', args)
+export const logIntake = (args) => rpc('log_intake', args)
 export const logEvent = ({ event, person, kind, at, note }) => rpc('log_event', { event, person, kind, at, note })
 export const dropEvent = (event) => rpc('drop_event', { event })
 export const pushKey = () => rpc('push_key', {})
@@ -63,18 +64,20 @@ const touched = (rows) => { if (!rows?.length) throw new ApiError('No tenés per
 export const update = async (table, id, values) => touched(check(await client.from(table).update(values).eq('id', id).select('id')))
 export const remove = async (table, id) => touched(check(await client.from(table).delete().eq('id', id).select('id')))
 
-const TABLES = ['families', 'members', 'member_people', 'people', 'meds', 'med_times', 'appointments', 'therapies', 'sessions', 'procedures', 'procedure_steps', 'procedure_notes', 'documents', 'shifts', 'holidays', 'tasks', 'purchases', 'contacts']
+const TABLES = ['families', 'members', 'member_people', 'people', 'meds', 'med_times', 'appointments', 'therapies', 'sessions', 'procedures', 'procedure_steps', 'procedure_notes', 'documents', 'shifts', 'holidays', 'tasks', 'purchases', 'contacts', 'diet_items']
 export async function load(today) {
   const s = await session()
   if (!s) return null
   const get = async (t, q = client.from(t).select('*')) => [t, check(await q)]
   const d = Object.fromEntries(await Promise.all([
     ...TABLES.map((t) => get(t)), get('doses', client.from('doses').select('*').gte('day', addDays(today, -2))),
+    get('intake', client.from('intake').select('*').gte('day', addDays(today, -1))), get('weights', client.from('intake').select('*').eq('kind', 'peso').gte('day', addDays(today, -190))),
     get('diary', client.from('diary').select('*').gte('happened_at', addDays(today, -365)))]))
   d.me = d.members.find((m) => m.user_id === s.user.id && m.active)
   const hhmm = (x) => ({ ...x, time: x.time.slice(0, 5) })
   d.doses = d.doses.map(hhmm)
   d.therapies = d.therapies.map(hhmm)
+  d.diet_items = d.diet_items.map(hhmm)
   d.allMeds = d.meds
   d.meds = d.meds.filter((m) => m.active).map((m) => ({ ...m, times: d.med_times.filter((t) => t.med_id === m.id).map(hhmm).sort((a, b) => a.time.localeCompare(b.time)) }))
   d.shifts = d.shifts.map((x) => ({ ...x, from_time: x.from_time.slice(0, 5), to_time: x.to_time.slice(0, 5) }))

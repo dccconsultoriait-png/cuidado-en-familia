@@ -57,6 +57,14 @@ export const LATE_MINUTES = 20
 export const minutes = (time) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5))
 
 // "12.500" son doce mil quinientos. Devuelve null si no se entiende.
+// Baja de peso de 5% o más contra el mayor registro de los últimos 6 meses.
+export function weightAlert(list) {
+  if (!list.length) return null
+  const last = list.reduce((a, b) => (b.day > a.day ? b : a))
+  const top = list.filter((x) => x.day <= last.day && daysBetween(x.day, last.day) <= 183).reduce((a, b) => (Number(b.value) > Number(a.value) ? b : a))
+  const lost = Number(top.value) - Number(last.value), share = lost / Number(top.value)
+  return share >= 0.05 - 1e-9 ? { lost: Math.round(lost * 10) / 10, percent: Math.round(share * 100), since: top.day } : null
+}
 // Celular argentino a 10 números (área + número), como lo escriba la persona.
 export function parsePhone(text) {
   let n = String(text).replace(/\D/g, '')

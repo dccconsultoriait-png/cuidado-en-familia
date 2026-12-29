@@ -4,6 +4,7 @@ import { btn, esc, form, inDays, long, row } from '../ui.js'
 import { eventRow, events } from './agenda.js'
 import { renderContacts } from './contacts.js'
 import { renderDiary } from './diary.js'
+import { renderDiet } from './diet.js'
 import { low } from './meds.js'
 import { pushBanner } from './notifications.js'
 import { pillbox } from './pillbox.js'
@@ -27,7 +28,7 @@ function todo(c) {
 }
 // Con las dos personas a la vista, primero lo del día; con una sola, primero sus botones.
 function today(c) {
-  const pills = `<h2>Pastillero de hoy</h2><p class="s">Tocá una casilla cuando le des el remedio.</p>${pillbox(c)}`
+  const pills = `<h2>Pastillero de hoy</h2><p class="s">Tocá una casilla cuando le des el remedio.</p>${pillbox(c)}${renderDiet(c)}`
   return c.S.p === 'todos' && c.d.people.length > 1 ? pills + renderDiary(c) : renderDiary(c) + pills
 }
 export const renderHome = (c) => `${pushBanner(c)}${today(c)}<div id="guardias">${guards(c)}</div>${todo(c)}
