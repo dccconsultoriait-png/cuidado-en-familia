@@ -20,7 +20,7 @@ function guards(c) {
 }
 function todo(c) {
   const stock = c.editMeds ? c.d.meds.filter((m) => c.see(m.person_id) && low(m)).map((m) => row(`<b>${daysLeft(m.stock, m.times) === 1 ? 'Queda 1 día' : `Quedan ${daysLeft(m.stock, m.times)} días`} de ${esc(m.name)}</b><p class="s">${esc(c.person(m.person_id))}</p>`, btn('need', m.id, 'Pedir que lo busquen'))) : []
-  const proc = c.seeProcedures ? c.d.procedures.filter((p) => c.see(p.person_id)).map((p) => ({ p, s: status(p, c) })).filter((x) => x.s.days <= 35).sort((a, b) => a.s.days - b.s.days).map(({ p, s }) => row(`<b>${esc(p.name)}, ${esc(c.person(p.person_id))}</b><p class="${s.days <= 3 ? 'bad' : 's'}">${s.text}</p>`, btn('tab', 'Trámites', 'Abrir'))) : []
+  const proc = c.seeProcedures ? c.d.procedures.filter((p) => c.see(p.person_id)).map((p) => ({ p, s: status(p, c) })).filter((x) => x.s.days <= 35).sort((a, b) => a.s.days - b.s.days).map(({ p, s }) => row(`<b>${esc(p.name)}, ${esc(c.person(p.person_id))}</b><p class="${s.days <= 3 ? 'bad' : 's'}">${s.text}</p>`, btn('tab', 'Gestiones', 'Abrir'))) : []
   const tasks = c.role === 'cuidadora' ? [] : c.d.tasks.filter((t) => !t.done_at && c.see(t.person_id)).map((t) => row(`<b>${esc(t.title)}, ${esc(c.person(t.person_id))}</b><p class="s">${t.assigned_to ? 'La hace ' + esc(name(c, t.assigned_to)) : 'Sin asignar'}</p>`, `<div class="btns">${t.assigned_to === c.d.me.id ? '' : btn('take', t.id, 'La hago yo')}${btn('done', t.id, 'Hecha')}</div>`))
   const all = [...stock, ...proc, ...tasks].join('')
   return c.role === 'cuidadora' ? '' : `<h2>Para resolver</h2>${all || '<p>No hay nada pendiente.</p>'}<div class="btns">${btn('task', '', 'Agregar tarea')}</div>`

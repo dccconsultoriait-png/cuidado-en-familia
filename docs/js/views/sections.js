@@ -10,5 +10,5 @@ import { renderTherapies, therapyActions } from './therapies.js'
 import { noticeActions } from './notifications.js'
 import { spendingActions } from './spending.js'
 import { uploadActions } from './upload.js'
-export const sections = { Inicio: renderHome, Agenda: renderAgenda, Medicación: renderMeds, Terapias: renderTherapies, Trámites: renderProcedures, files }
+export const sections = { Inicio: renderHome, Agenda: renderAgenda, Medicación: renderMeds, Terapias: renderTherapies, Gestiones: renderProcedures, files }
 export const sectionActions = { ...homeActions, ...agendaActions, ...medActions, ...therapyActions, ...procedureActions, ...emergencyActions, ...pillActions, ...uploadActions, ...spendingActions, ...noticeActions, ...diaryActions, ...contactActions }

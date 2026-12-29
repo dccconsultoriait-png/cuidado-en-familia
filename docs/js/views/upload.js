@@ -30,7 +30,7 @@ export function uploadForm(c, procedure, shared) {
     const p = ps.find((x) => x.id === f.get('t'))
     const step = f.get('s') && p?.due && p.done.length < STEPS.length
     await upload(f.getAll('f').filter((x) => x.size), { personId: p?.person_id ?? f.get('p'), kind: f.get('k'), title: f.get('ti').trim(), procedureId: p?.id, completeStep: step ? { expected: p.done.length } : null }, c)
-    say(c.seeProcedures ? 'Guardado. Lo encontrás en Trámites, Papeles guardados.' : 'Guardado. Ya lo ve quien lleva los trámites.')
+    say(c.seeProcedures ? 'Guardado. Lo encontrás en Gestiones, Papeles guardados.' : 'Guardado. Ya lo ve quien lleva los trámites.')
   })
   if (shared) { const t = new DataTransfer(); shared.forEach((f) => t.items.add(f)); $('f-f').files = t.files }
 }

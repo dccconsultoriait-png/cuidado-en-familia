@@ -14,7 +14,7 @@ import { takeShared, uploadForm } from './views/upload.js'
 import { sections, sectionActions } from './views/sections.js'
 
 const S = { d: null, tab: 'Inicio', p: 'todos', q: '', screen: 'loading', staleAt: null, push: null }
-const TABS = { gestor: ['Trámites'], familia: ['Trámites'] }
+const TABS = { gestor: ['Gestiones'], familia: ['Gestiones'] }
 const tabs = () => ['Inicio', 'Agenda', 'Medicación', 'Terapias', ...(TABS[S.d.me.role] ?? [])]
 
 function context() {

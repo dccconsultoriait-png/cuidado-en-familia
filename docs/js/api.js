@@ -45,6 +45,7 @@ export const undoStep = (procedure) => rpc('undo_step', { procedure })
 export const createInvite = (family, name, role, person_ids) => rpc('create_invite', { family, name, role, person_ids })
 export const revokeMember = (member) => rpc('revoke_member', { member })
 
+export const logProgress = (args) => rpc('log_progress', args)
 export const logEvent = ({ event, person, kind, at, note }) => rpc('log_event', { event, person, kind, at, note })
 export const dropEvent = (event) => rpc('drop_event', { event })
 export const pushKey = () => rpc('push_key', {})
@@ -62,7 +63,7 @@ const touched = (rows) => { if (!rows?.length) throw new ApiError('No tenés per
 export const update = async (table, id, values) => touched(check(await client.from(table).update(values).eq('id', id).select('id')))
 export const remove = async (table, id) => touched(check(await client.from(table).delete().eq('id', id).select('id')))
 
-const TABLES = ['families', 'members', 'member_people', 'people', 'meds', 'med_times', 'appointments', 'therapies', 'sessions', 'procedures', 'procedure_steps', 'documents', 'shifts', 'holidays', 'tasks', 'purchases', 'contacts']
+const TABLES = ['families', 'members', 'member_people', 'people', 'meds', 'med_times', 'appointments', 'therapies', 'sessions', 'procedures', 'procedure_steps', 'procedure_notes', 'documents', 'shifts', 'holidays', 'tasks', 'purchases', 'contacts']
 export async function load(today) {
   const s = await session()
   if (!s) return null

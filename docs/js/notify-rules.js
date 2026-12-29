@@ -41,6 +41,7 @@ export function dueNotifications(s, now) {
   for (const p of s.procedures) if (p.due) {
     for (const [lead, steps, text] of LEADS) if (daysBetween(today, p.due) === lead && p.done.length < steps) add(`tramite:${p.id}:${p.due}:${lead}`, role('gestor'), `Trámite de ${name(p.person_id)}`, text)
   }
+  for (const p of s.procedures) if (p.remind_on === today && !p.closed) add(`seguir:${p.id}:${today}`, role('gestor'), `Seguimiento de ${name(p.person_id)}`, 'Hoy hay que volver a reclamar un pedido. Mirá Gestiones en la app.')
   for (const a of s.appointments) {
     const at = nowAR(new Date(a.starts_at))
     const lead = daysBetween(today, at.day)
