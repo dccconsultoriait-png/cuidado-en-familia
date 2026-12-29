@@ -20,7 +20,7 @@ export function hours(name, value = '', id = '') {
 export const weekdays = (sel = []) => `<fieldset><legend>Días</legend>${[1, 2, 3, 4, 5, 6, 0].map((d) => `<label class="c"><input type="checkbox" name="w" value="${d}" ${sel.includes(d) ? 'checked' : ''}>${WEEK[d]}</label>`).join('')}</fieldset>`
 
 let timer
-export function say(html, ms = 6000) { $('msg').innerHTML = html; clearTimeout(timer); timer = setTimeout(() => { $('msg').textContent = '' }, ms) }
+export function say(html, ms = 6000) { $('msg').innerHTML = html + (ms > 10000 ? `<div class="btns">${btn('hush', '', 'Entendido')}</div>` : ''); clearTimeout(timer); timer = setTimeout(() => { $('msg').textContent = '' }, ms) }
 export function open(title, html) {
   $('dlg').innerHTML = `<div class="row" style="border:0;padding-top:0;flex-wrap:nowrap"><h2 style="margin:0">${title}</h2>${btn('close', '', 'Cerrar')}</div>${html}`
   if (!$('dlg').open) $('dlg').showModal()

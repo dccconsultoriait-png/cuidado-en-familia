@@ -81,6 +81,7 @@ const actions = {
     open(esc(c.d.me.name), `<div class="btns">${btn('notices', '', 'Avisos')}${c.manage ? btn('family', '', 'Familia, guardias e invitaciones', 'go') : ''}${btn('password', '', 'Cambiar contraseña')}${btn('signout', '', 'Cerrar sesión')}</div>`)
     return 'keep'
   },
+  hush() { $('msg').textContent = ''; return 'keep' },
   password() {
     form('Cambiar contraseña', '<label>Contraseña nueva, de al menos 8 letras o números<input id="f-new" name="n" type="text" minlength="8" maxlength="72" autocomplete="new-password" autocapitalize="none" spellcheck="false" required></label><p class="s">Se ve mientras la escribís. Anotala.</p>', 'Guardar contraseña', async (f) => {
       await api.changePassword(f.get('n'))

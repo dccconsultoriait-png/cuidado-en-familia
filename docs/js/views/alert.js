@@ -1,0 +1,9 @@
+// Señales de alarma en una persona con deterioro cognitivo. Orientación general: la confirma su médico.
+import { esc } from '../ui.js'
+export const URGENT = ['Cara torcida, un brazo o una pierna sin fuerza, o de golpe no puede hablar bien', 'Está muy dormida y cuesta despertarla', 'Le cuesta respirar', 'Se golpeó la cabeza', 'Tuvo una convulsión o se desmayó']
+export const TODAY = ['De golpe está mucho más confundida que siempre', 'Está más dormida o apagada que siempre', 'Está más agitada, o ve u oye cosas que no están', 'Fiebre', 'Le arde o le cuesta orinar, o el pis cambió de olor o color', 'Casi no come o no toma líquido', 'Se cayó, aunque parezca estar bien', 'Empezó o cambió un remedio y desde entonces está distinta']
+export const RULE = 'Las lagunas y los olvidos de siempre no son una alarma. Lo que importa es <b>un cambio brusco</b>, de horas o pocos días: no lo tomes como parte de la enfermedad.'
+export const CALL = '<div class="call" style="grid-template-columns:1fr"><a href="tel:107"><b>107</b>Llamar a la ambulancia</a></div>'
+const box = (l) => l.map((s) => `<label class="c"><input type="checkbox" name="s" value="${esc(s)}">${esc(s)}</label>`).join('')
+export const fields = () => `<p>${RULE}</p><fieldset><legend>Llamá ya al 107</legend>${CALL}${box(URGENT)}</fieldset><fieldset><legend>Hablá con el médico hoy</legend>${box(TODAY)}</fieldset><label>Detalle<textarea id="f-note" name="note" maxlength="1000" placeholder="Desde cuándo, qué notaste distinto"></textarea></label>`
+export const guide = () => `<h3>Señales de alarma</h3><p>${RULE}</p><p><b>Llamá ya al 107 si:</b></p><ul style="padding-left:22px">${URGENT.map((s) => `<li>${esc(s)}</li>`).join('')}</ul><p><b>Hablá con el médico hoy si:</b></p><ul style="padding-left:22px">${TODAY.map((s) => `<li>${esc(s)}</li>`).join('')}</ul><p class="s">Si no conseguís al médico, andá a la guardia. Anotá a qué hora empezó y llevá la lista de remedios.</p>`
