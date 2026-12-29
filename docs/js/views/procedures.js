@@ -8,8 +8,9 @@ export function status(p, c) {
   if (!n) return { text: 'Completo', days: 9999 }
   return { text: `${VERB[p.done.length]} ${long(n.date)} (${inDays(c.today, n.date)})`, days: daysBetween(c.today, n.date) }
 }
-export const files = (c) => c.d.documents.filter((x) => c.see(x.person_id) && [x.filename, x.kind, c.person(x.person_id), c.d.procedures.find((p) => p.id === x.procedure_id)?.name].join(' ').toLowerCase().includes(c.S.q.trim().toLowerCase()))
-  .sort((a, b) => b.created_at.localeCompare(a.created_at)).map((x) => row(`<b>${esc(x.kind)}, ${esc(c.person(x.person_id))}</b><p class="s">${esc(x.filename)}</p><p class="s">${long(x.created_at.slice(0, 10))}, subido por ${esc(c.d.members.find((m) => m.id === x.uploaded_by)?.name)}</p>`, `<div class="btns">${btn('see', x.id, 'Ver')}${c.manage ? btn('docdel', x.id, 'Quitar') : ''}</div>`)).join('') || '<p style="margin-top:12px">No hay papeles para mostrar.</p>'
+const plain = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim() // busca sin importar acentos ni mayúsculas
+export const files = (c) => c.d.documents.filter((x) => c.see(x.person_id) && plain([x.title, x.filename, x.kind, c.person(x.person_id), c.d.procedures.find((p) => p.id === x.procedure_id)?.name].join(' ')).includes(plain(c.S.q)))
+  .sort((a, b) => b.created_at.localeCompare(a.created_at)).map((x) => row(`<b>${x.title ? esc(x.title) : esc(x.kind)}, ${esc(c.person(x.person_id))}</b><p class="s">${x.title ? esc(x.kind) : esc(x.filename)}</p><p class="s">${long(x.created_at.slice(0, 10))}, subido por ${esc(c.d.members.find((m) => m.id === x.uploaded_by)?.name)}</p>`, `<div class="btns">${btn('see', x.id, 'Ver')}${c.manage || x.uploaded_by === c.d.me.id ? btn('docname', x.id, 'Cambiar nombre') : ''}${c.manage ? btn('docdel', x.id, 'Quitar') : ''}</div>`)).join('') || '<p style="margin-top:12px">No hay papeles para mostrar.</p>'
 
 export const renderProcedures = (c) => `<h2>Trámites y vencimientos</h2>${c.manage ? btn('tr', '', 'Agregar trámite', 'go') : ''}${c.d.procedures.filter((p) => c.see(p.person_id)).map((p) => ({ p, s: status(p, c) })).sort((a, b) => a.s.days - b.s.days).map(({ p, s }) => {
   const k = p.done.length
