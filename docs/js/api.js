@@ -62,7 +62,7 @@ const touched = (rows) => { if (!rows?.length) throw new ApiError('No tenés per
 export const update = async (table, id, values) => touched(check(await client.from(table).update(values).eq('id', id).select('id')))
 export const remove = async (table, id) => touched(check(await client.from(table).delete().eq('id', id).select('id')))
 
-const TABLES = ['families', 'members', 'member_people', 'people', 'meds', 'med_times', 'appointments', 'therapies', 'sessions', 'procedures', 'procedure_steps', 'documents', 'shifts', 'holidays', 'tasks', 'purchases']
+const TABLES = ['families', 'members', 'member_people', 'people', 'meds', 'med_times', 'appointments', 'therapies', 'sessions', 'procedures', 'procedure_steps', 'documents', 'shifts', 'holidays', 'tasks', 'purchases', 'contacts']
 export async function load(today) {
   const s = await session()
   if (!s) return null

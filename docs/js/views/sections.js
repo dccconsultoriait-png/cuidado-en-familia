@@ -1,4 +1,5 @@
 import { agendaActions, renderAgenda } from './agenda.js'
+import { contactActions } from './contacts.js'
 import { diaryActions } from './diary.js'
 import { emergencyActions } from './emergency.js'
 import { homeActions, renderHome } from './home.js'
@@ -10,4 +11,4 @@ import { noticeActions } from './notifications.js'
 import { spendingActions } from './spending.js'
 import { uploadActions } from './upload.js'
 export const sections = { Inicio: renderHome, Agenda: renderAgenda, Medicación: renderMeds, Terapias: renderTherapies, Trámites: renderProcedures, files }
-export const sectionActions = { ...homeActions, ...agendaActions, ...medActions, ...therapyActions, ...procedureActions, ...emergencyActions, ...pillActions, ...uploadActions, ...spendingActions, ...noticeActions, ...diaryActions }
+export const sectionActions = { ...homeActions, ...agendaActions, ...medActions, ...therapyActions, ...procedureActions, ...emergencyActions, ...pillActions, ...uploadActions, ...spendingActions, ...noticeActions, ...diaryActions, ...contactActions }

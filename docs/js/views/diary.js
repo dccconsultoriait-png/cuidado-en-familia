@@ -19,7 +19,7 @@ const line = (e, c) => row(`<b>${LABEL[e.kind]}, ${e.time}</b>${e.note ? `<p sty
 export function renderDiary(c) {
   const today = entries(c).filter((e) => e.day === c.today)
   const people = c.d.people.filter((p) => c.see(p.id))
-  return `<section id="diario"><h2>Día a día</h2><div class="btns">${people.map((p) => p.alert === 'alerta' ? btn('alarm', p.id, `Señal de alarma en ${esc(p.name)}`, 'fit') : btn('fit', p.id, people.length > 1 ? `Convulsión de ${esc(p.name)}` : 'Convulsión', 'fit')).join('')}</div>
+  return `<section id="diario"><h2>Día a día</h2><div class="btns">${people.filter((p) => p.alert !== 'alerta' || people.length === 1).map((p) => p.alert === 'alerta' ? btn('alarm', p.id, `Señal de alarma en ${esc(p.name)}`, 'fit') : btn('fit', p.id, people.length > 1 ? `Convulsión de ${esc(p.name)}` : 'Convulsión', 'fit')).join('')}</div>
   ${today.map((e) => line(e, c)).join('') || '<p class="s" style="margin-top:10px">Hoy no hay nada anotado.</p>'}<div class="btns">${btn('note', '', 'Anotar observación')}${btn('history', '', 'Ver historial')}</div></section>`
 }
 

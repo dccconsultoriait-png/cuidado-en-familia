@@ -48,3 +48,4 @@ a.go{display:inline-flex;align-items:center;min-height:44px;border-radius:12px;p
 .row p,.row b{overflow-wrap:anywhere}
 summary{min-height:44px;cursor:pointer;padding:10px 0}summary b::first-letter{text-transform:uppercase}
 button.fit{background:light-dark(#1b7a3d,#7ee2a0);border-color:light-dark(#1b7a3d,#7ee2a0);color:light-dark(#fff,#06280f);min-height:60px;font-size:20px;flex:1 1 200px;border-radius:16px}
+a.urgent{background:var(--redbg);color:#fff;font-size:19px;min-height:60px;flex:1 1 200px;justify-content:center;text-align:center}

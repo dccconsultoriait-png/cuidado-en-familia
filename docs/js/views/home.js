@@ -2,6 +2,7 @@ import * as api from '../api.js'
 import { addDays, daysLeft, onShift } from '../rules.js'
 import { btn, esc, form, inDays, long, row } from '../ui.js'
 import { eventRow, events } from './agenda.js'
+import { renderContacts } from './contacts.js'
 import { renderDiary } from './diary.js'
 import { low } from './meds.js'
 import { pushBanner } from './notifications.js'
@@ -24,8 +25,13 @@ function todo(c) {
   const all = [...stock, ...proc, ...tasks].join('')
   return c.role === 'cuidadora' ? '' : `<h2>Para resolver</h2>${all || '<p>No hay nada pendiente.</p>'}<div class="btns">${btn('task', '', 'Agregar tarea')}</div>`
 }
-export const renderHome = (c) => `${pushBanner(c)}${renderDiary(c)}<h2>Pastillero de hoy</h2><p class="s">Tocá una casilla cuando le des el remedio.</p>${pillbox(c)}<div id="guardias">${guards(c)}</div>${todo(c)}
-<h2>Lo próximo</h2>${events(c).slice(0, 4).map((x) => `<p class="s" style="margin-top:12px">${long(x.day)} (${inDays(c.today, x.day)})</p>${eventRow(x, c)}`).join('') || '<p>No hay nada agendado.</p>'}`
+// Con las dos personas a la vista, primero lo del día; con una sola, primero sus botones.
+function today(c) {
+  const pills = `<h2>Pastillero de hoy</h2><p class="s">Tocá una casilla cuando le des el remedio.</p>${pillbox(c)}`
+  return c.S.p === 'todos' && c.d.people.length > 1 ? pills + renderDiary(c) : renderDiary(c) + pills
+}
+export const renderHome = (c) => `${pushBanner(c)}${today(c)}<div id="guardias">${guards(c)}</div>${todo(c)}
+<h2>Lo próximo</h2>${events(c).slice(0, 4).map((x) => `<p class="s" style="margin-top:12px">${long(x.day)} (${inDays(c.today, x.day)})</p>${eventRow(x, c)}`).join('') || '<p>No hay nada agendado.</p>'}${renderContacts(c)}`
 export const homeActions = {
   task(_, c) { form('Agregar tarea', `${c.who()}<label>Qué hay que hacer<input id="f-n" name="n" required placeholder="Retirar pañales"></label>`, 'Guardar tarea', (f) => api.insert('tasks', { family_id: c.d.me.family_id, person_id: f.get('p'), title: f.get('n').trim() })); return 'keep' },
   async take(i, c) { await api.update('tasks', i, { assigned_to: c.d.me.id }) },

@@ -57,6 +57,14 @@ export const LATE_MINUTES = 20
 export const minutes = (time) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5))
 
 // "12.500" son doce mil quinientos. Devuelve null si no se entiende.
+// Celular argentino a 10 números (área + número), como lo escriba la persona.
+export function parsePhone(text) {
+  let n = String(text).replace(/\D/g, '')
+  if (n.length > 11) n = n.replace(/^549?/, '')
+  n = n.replace(/^0/, '')
+  if (n.length === 12) n = n.replace(/^(\d{2,4}?)15/, '$1')
+  return /^\d{10}$/.test(n) && !n.startsWith('15') ? n : null
+}
 export function parseMoney(text) {
   const s = String(text).replace(/[$\s]/g, '')
   if (/^\d{1,3}(\.\d{3})+(,\d{1,2})?$/.test(s) || /^\d+,\d{1,2}$/.test(s)) return Number(s.replaceAll('.', '').replace(',', '.'))
